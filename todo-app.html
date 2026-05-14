@@ -1,0 +1,1391 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Todo</title>
+  <meta name="color-scheme" content="light dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+
+  <style>
+    /* ============================================================
+       Tokens — light theme (warm cream + charcoal)
+       ============================================================ */
+    :root {
+      --bg: #f7f4ee;
+      --surface: #ffffff;
+      --surface-elev: #fdfcfa;
+      --completed-surface: #f1ece2;
+      --border: #ece6da;
+      --border-strong: #d6cfbf;
+      --text: #1a1814;
+      --text-muted: #756f63;
+      --text-subtle: #a39d8f;
+      --accent: #1a1814;
+      --accent-hover: #2d2a23;
+      --accent-active: #0a0905;
+      --accent-soft: #ece6da;
+      --accent-fg: #fdfcfa;
+      --danger: #c2410c;
+      --danger-soft: #fbecd9;
+      --row-hover: #fdfcfa;
+      --shadow-sm: 0 1px 2px rgba(30, 25, 15, 0.04);
+      --shadow-md: 0 6px 24px rgba(30, 25, 15, 0.06);
+      --shadow-card: 0 1px 2px rgba(30, 25, 15, 0.04),
+                     0 4px 14px rgba(30, 25, 15, 0.04);
+      --focus-ring: 0 0 0 3px rgba(26, 24, 20, 0.12), 0 0 0 4px var(--accent);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 24px;
+
+      --font:
+        "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+
+      --motion-fast: 120ms;
+      --motion-base: 180ms;
+      --motion-slow: 240ms;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ============================================================
+       Tokens — dark theme (warm dark + cream accent)
+       ============================================================ */
+    :root[data-theme="dark"] {
+      --bg: #14130f;
+      --surface: #1f1d18;
+      --surface-elev: #25221c;
+      --completed-surface: #1a1814;
+      --border: #2c2922;
+      --border-strong: #45413a;
+      --text: #f5f2eb;
+      --text-muted: #a59f93;
+      --text-subtle: #6e6a60;
+      --accent: #f5f2eb;
+      --accent-hover: #ffffff;
+      --accent-active: #d8d4c8;
+      --accent-soft: #2c2922;
+      --accent-fg: #14130f;
+      --danger: #fb923c;
+      --danger-soft: #2a1d10;
+      --row-hover: #25221c;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.5);
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35),
+                     0 4px 14px rgba(0, 0, 0, 0.35);
+      --focus-ring: 0 0 0 3px rgba(245, 242, 235, 0.16), 0 0 0 4px var(--accent);
+    }
+
+    /* ============================================================
+       Reset & base
+       ============================================================ */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    html {
+      background: var(--bg);
+      transition: background-color var(--motion-base) var(--ease);
+    }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      font-feature-settings: "cv11", "ss01", "tnum";
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--motion-base) var(--ease),
+                  color var(--motion-base) var(--ease);
+    }
+
+    :focus { outline: none; }
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+      border-radius: var(--radius-sm);
+    }
+
+    .page {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 56px 20px 80px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    /* ============================================================
+       Header (warmer, friendlier copy)
+       ============================================================ */
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .header-left { min-width: 0; }
+    .header h1 {
+      font-size: 30px;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+    .wave {
+      display: inline-block;
+      transform-origin: 70% 80%;
+      animation: wave 2.4s var(--ease) 0.4s 2;
+    }
+    @keyframes wave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      10%, 30%      { transform: rotate(16deg); }
+      20%, 40%      { transform: rotate(-10deg); }
+    }
+    .header .meta {
+      display: block;
+      margin-top: 4px;
+      font-size: 14px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      transition: opacity var(--motion-base) var(--ease);
+    }
+
+    .header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+    .view-toggle button {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  transform 60ms var(--ease);
+    }
+    .view-toggle button svg { width: 16px; height: 16px; }
+    .view-toggle button:hover:not([aria-pressed="true"]) {
+      color: var(--text);
+    }
+    .view-toggle button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .view-toggle button:active { transform: scale(0.94); }
+
+    .theme-toggle {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  border-color var(--motion-fast) var(--ease),
+                  transform var(--motion-fast) var(--ease),
+                  box-shadow var(--motion-fast) var(--ease);
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-toggle:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .theme-toggle:active { transform: translateY(1px); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-toggle .icon-moon { display: inline-flex; }
+    .theme-toggle .icon-sun  { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+    :root[data-theme="dark"] .theme-toggle .icon-sun  { display: inline-flex; }
+
+    /* ============================================================
+       Input row (pill-shaped, card-like)
+       ============================================================ */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 8px;
+      box-shadow: var(--shadow-card);
+      transition: border-color var(--motion-fast) var(--ease),
+                  box-shadow var(--motion-fast) var(--ease),
+                  background-color var(--motion-base) var(--ease);
+    }
+    .input-row:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26, 24, 20, 0.08), var(--shadow-card);
+    }
+    .input-row input[type="text"] {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+      color: var(--text);
+      padding: 10px 14px;
+    }
+    .input-row input[type="text"]::placeholder { color: var(--text-subtle); }
+    .input-row input[type="text"]:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ============================================================
+       Buttons
+       ============================================================ */
+    .btn {
+      font: inherit;
+      font-weight: 500;
+      border: 0;
+      border-radius: var(--radius-md);
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  transform 60ms var(--ease),
+                  opacity var(--motion-fast) var(--ease);
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:active:not(:disabled) { background: var(--accent-active); transform: translateY(1px); }
+    .btn-primary:disabled {
+      background: var(--accent);
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* ============================================================
+       Scrubber (calendar view)
+       ============================================================ */
+    .scrubber-section {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+      transition: background-color var(--motion-base) var(--ease),
+                  border-color var(--motion-base) var(--ease);
+    }
+    .scrubber-section[hidden] { display: none; }
+    .scrubber-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+    .scrubber-date {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .scrubber-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .scrubber-nav {
+      flex-shrink: 0;
+      width: 32px;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  transform 60ms var(--ease);
+    }
+    .scrubber-nav:hover { background: var(--row-hover); color: var(--text); }
+    .scrubber-nav:active { transform: translateY(1px); }
+    .scrubber-nav svg { width: 16px; height: 16px; }
+    .scrubber-days {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      min-width: 0;
+    }
+    .day {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      padding: 6px 2px 8px;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease);
+      position: relative;
+    }
+    .day:hover:not(.selected) { background: var(--row-hover); }
+    .day .day-num {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .day .day-dow {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .day.today:not(.selected)::after {
+      content: "";
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .day.selected {
+      background: var(--accent);
+    }
+    .day.selected .day-num,
+    .day.selected .day-dow { color: var(--accent-fg); }
+
+    /* ============================================================
+       List section — transparent wrapper; each todo is its own card
+       ============================================================ */
+    .list-section {
+      position: relative;
+      margin-top: 22px;
+    }
+
+    ul.todo-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      transition: background-color var(--motion-base) var(--ease),
+                  border-color var(--motion-base) var(--ease),
+                  box-shadow var(--motion-fast) var(--ease),
+                  transform var(--motion-fast) var(--ease);
+    }
+    .todo-item:hover {
+      border-color: var(--border-strong);
+    }
+    .todo-item.completed {
+      background: var(--completed-surface);
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    /* ----- Custom checkbox ----- */
+    .checkbox {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      margin-top: 1px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 50%;
+      background: var(--surface);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--motion-fast) var(--ease),
+                  border-color var(--motion-fast) var(--ease),
+                  transform var(--motion-fast) var(--ease);
+      position: relative;
+      padding: 0;
+    }
+    .checkbox:hover { border-color: var(--accent); }
+    .checkbox:active { transform: scale(0.92); }
+    .checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .checkbox svg {
+      width: 12px;
+      height: 12px;
+      color: var(--accent-fg);
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      stroke: currentColor;
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset var(--motion-slow) var(--ease);
+    }
+    .checkbox.checked svg { stroke-dashoffset: 0; }
+
+    /* ----- Todo body ----- */
+    .todo-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .todo-text {
+      color: var(--text);
+      word-wrap: break-word;
+      transition: color var(--motion-base) var(--ease);
+    }
+    .todo-item.completed .todo-text { color: var(--text-muted); }
+
+    .todo-meta {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ----- Delete button ----- */
+    .delete-btn {
+      flex-shrink: 0;
+      background: transparent;
+      border: 0;
+      color: var(--text-subtle);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--motion-fast) var(--ease),
+                  background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  transform 60ms var(--ease);
+    }
+    .todo-item:hover .delete-btn,
+    .delete-btn:focus-visible { opacity: 1; }
+    .delete-btn:hover { background: var(--danger-soft); color: var(--danger); }
+    .delete-btn:active { transform: translateY(1px); }
+    @media (hover: none) {
+      .delete-btn { opacity: 1; }
+    }
+
+    /* ============================================================
+       Motion — item enter / exit + view crossfade
+       ============================================================ */
+    @keyframes itemEnter {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: -10px;
+        border-color: transparent;
+        box-shadow: none;
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        max-height: 200px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        margin-top: 0;
+      }
+    }
+    @keyframes itemExit {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+        max-height: 200px;
+        padding-top: 16px;
+        padding-bottom: 16px;
+        margin-top: 0;
+      }
+      to {
+        opacity: 0;
+        transform: translateX(12px);
+        max-height: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-top: -10px;
+        border-color: transparent;
+        box-shadow: none;
+      }
+    }
+    .todo-item.entering {
+      animation: itemEnter var(--motion-slow) var(--ease) both;
+    }
+    .todo-item.exiting {
+      animation: itemExit 200ms var(--ease) both;
+      pointer-events: none;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .view-mount {
+      animation: viewFadeIn var(--motion-base) var(--ease) both;
+    }
+
+    /* ============================================================
+       Empty / Loading / Error — each as its own card
+       ============================================================ */
+    .state {
+      padding: 56px 28px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+    .state .icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .state .icon svg { width: 26px; height: 26px; }
+    .state .state-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+    .state .state-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 320px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .state.error .icon { background: var(--danger-soft); color: var(--danger); }
+    .state .state-actions { margin-top: 22px; }
+
+    /* Loading: skeletons as separate cards */
+    .skeleton-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skeleton-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+    }
+    .skeleton-box {
+      background: linear-gradient(
+        90deg,
+        var(--border) 0%,
+        var(--surface-elev) 50%,
+        var(--border) 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+      border-radius: 6px;
+    }
+    .skeleton-checkbox { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%; }
+    .skeleton-line { height: 12px; flex: 1; }
+    .skeleton-line.short { max-width: 40%; }
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ============================================================
+       Footer
+       ============================================================ */
+    .footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+    .footer .dev-toggles {
+      display: flex;
+      gap: 6px;
+    }
+    .pill {
+      font: inherit;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: background-color var(--motion-fast) var(--ease),
+                  color var(--motion-fast) var(--ease),
+                  border-color var(--motion-fast) var(--ease),
+                  transform 60ms var(--ease);
+    }
+    .pill:hover { background: var(--row-hover); color: var(--text); border-color: var(--border-strong); }
+    .pill:active { transform: translateY(1px); }
+
+    /* ============================================================
+       Visually-hidden live region
+       ============================================================ */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ============================================================
+       Responsive
+       ============================================================ */
+    @media (max-width: 520px) {
+      .page { padding: 28px 14px 60px; }
+      .header { flex-wrap: wrap; row-gap: 12px; }
+      .header h1 { font-size: 24px; }
+      .header .meta { font-size: 13px; }
+      .header-actions { gap: 6px; }
+      .view-toggle button { width: 30px; height: 30px; }
+      .view-toggle button svg { width: 14px; height: 14px; }
+      .theme-toggle { width: 34px; height: 34px; }
+      .input-row { padding: 6px; }
+      .input-row input[type="text"] { padding: 10px 12px; }
+      .btn { padding: 10px 16px; }
+      .todo-item { padding: 14px 16px; }
+      .state { padding: 44px 22px; }
+      .scrubber-section { padding: 12px; }
+      .day { padding: 6px 0 8px; }
+      .day .day-num { font-size: 14px; }
+      .day .day-dow { font-size: 10px; }
+      .footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+
+    /* ============================================================
+       Reduced motion
+       ============================================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .skeleton-box { animation: none; background: var(--border); }
+      .checkbox svg { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="app">
+
+      <header class="header">
+        <div class="header-left">
+          <h1>Hi Ashliegh <span class="wave" aria-hidden="true">👋</span></h1>
+          <span class="meta" id="counter" aria-live="polite">Loading your tasks…</span>
+        </div>
+        <div class="header-actions">
+          <div class="view-toggle" role="group" aria-label="Switch view">
+            <button type="button" data-view="list"
+                    aria-label="List view" aria-pressed="true" id="view-list-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8"  y1="6"  x2="21" y2="6"></line>
+                <line x1="8"  y1="12" x2="21" y2="12"></line>
+                <line x1="8"  y1="18" x2="21" y2="18"></line>
+                <line x1="3"  y1="6"  x2="3.01" y2="6"></line>
+                <line x1="3"  y1="12" x2="3.01" y2="12"></line>
+                <line x1="3"  y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </button>
+            <button type="button" data-view="calendar"
+                    aria-label="Calendar view" aria-pressed="false" id="view-cal-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8"  y1="2" x2="8"  y2="6"></line>
+                <line x1="3"  y1="10" x2="21" y2="10"></line>
+              </svg>
+            </button>
+          </div>
+          <button class="theme-toggle" id="theme-toggle"
+                  type="button"
+                  aria-label="Switch theme">
+            <span class="icon-moon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </span>
+            <span class="icon-sun" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <line x1="12" y1="2"  x2="12" y2="5"></line>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+                <line x1="4.93"  y1="4.93"  x2="7.05"  y2="7.05"></line>
+                <line x1="16.95" y1="16.95" x2="19.07" y2="19.07"></line>
+                <line x1="2"  y1="12" x2="5"  y2="12"></line>
+                <line x1="19" y1="12" x2="22" y2="12"></line>
+                <line x1="4.93"  y1="19.07" x2="7.05"  y2="16.95"></line>
+                <line x1="16.95" y1="7.05"  x2="19.07" y2="4.93"></line>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <form class="input-row" id="todo-form" autocomplete="off">
+        <input
+          id="todo-input"
+          type="text"
+          placeholder="What do you want to do?"
+          maxlength="200"
+          aria-label="New task"
+        />
+        <button class="btn btn-primary" id="add-btn" type="submit" disabled>Add</button>
+      </form>
+
+      <section class="scrubber-section" id="scrubber-section" hidden
+               aria-label="Date picker">
+        <div class="scrubber-header">
+          <div class="scrubber-date" id="scrubber-date">—</div>
+          <div class="scrubber-sub" id="scrubber-sub">—</div>
+        </div>
+        <div class="scrubber-row">
+          <button class="scrubber-nav" id="scrub-prev" type="button" aria-label="Previous day">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="scrubber-days" id="scrubber-days" role="group" aria-label="Days"></div>
+          <button class="scrubber-nav" id="scrub-next" type="button" aria-label="Next day">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="list-section" id="list-section"
+               aria-live="polite" aria-busy="false">
+        <!-- rendered by JS -->
+      </section>
+
+      <div class="footer">
+        <span>Mock prototype · in-memory only</span>
+        <div class="dev-toggles" role="group" aria-label="Demo state toggles">
+          <button class="pill" id="sim-loading" type="button">Simulate loading</button>
+          <button class="pill" id="sim-error" type="button">Simulate error</button>
+        </div>
+      </div>
+
+      <div class="sr-only" id="announcer" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================================
+    // Theme — system preference + manual override (localStorage)
+    // ==========================================================
+    (function initTheme() {
+      const stored = localStorage.getItem("todo:theme");
+      const prefersDark = window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const theme = stored || (prefersDark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("todo:theme", next);
+    });
+
+    // ==========================================================
+    // State
+    // ==========================================================
+    const state = {
+      todos: [],
+      loading: true,
+      error: null,
+      view: localStorage.getItem("todo:view") === "calendar" ? "calendar" : "list",
+      selectedDate: startOfDay(new Date())
+    };
+
+    let lastAddedId = null;
+    const pendingExitIds = new Set();
+
+    // ==========================================================
+    // Date helpers
+    // ==========================================================
+    function startOfDay(d) {
+      const x = new Date(d);
+      x.setHours(0, 0, 0, 0);
+      return x;
+    }
+    function isSameDay(a, b) {
+      return a.getFullYear() === b.getFullYear()
+          && a.getMonth() === b.getMonth()
+          && a.getDate() === b.getDate();
+    }
+    function addDays(d, n) {
+      const x = new Date(d);
+      x.setDate(x.getDate() + n);
+      return x;
+    }
+    function getVisibleTodos() {
+      if (state.view !== "calendar") return state.todos;
+      return state.todos.filter(t =>
+        isSameDay(new Date(t.createdAt), state.selectedDate)
+      );
+    }
+
+    // ==========================================================
+    // Mock data lifecycle
+    // ==========================================================
+    function id() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function initialLoad() {
+      state.loading = true;
+      state.error = null;
+      render();
+      setTimeout(() => {
+        state.loading = false;
+        state.todos = [
+          { id: id(), text: "Read the PRD", completed: true,  createdAt: Date.now() - 86400000 * 2 },
+          { id: id(), text: "Sketch component hierarchy", completed: true, createdAt: Date.now() - 86400000 },
+          { id: id(), text: "Prototype the empty, loading, and error states", completed: false, createdAt: Date.now() - 3600000 },
+          { id: id(), text: "Polish hover and active interactions", completed: false, createdAt: Date.now() - 600000 }
+        ];
+        render();
+      }, 700);
+    }
+
+    // ==========================================================
+    // Mutations
+    // ==========================================================
+    function addTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const newTodo = {
+        id: id(),
+        text: trimmed,
+        completed: false,
+        createdAt: Date.now()
+      };
+      state.todos.unshift(newTodo);
+      lastAddedId = newTodo.id;
+      // If we're in calendar view on a past/future day, jump to today
+      // so the new todo is visible.
+      if (state.view === "calendar") {
+        const today = startOfDay(new Date());
+        if (!isSameDay(state.selectedDate, today)) {
+          state.selectedDate = today;
+        }
+      }
+      render();
+      announce(`Added: ${trimmed}`);
+    }
+
+    function toggleTodo(todoId) {
+      const t = state.todos.find(x => x.id === todoId);
+      if (!t) return;
+      t.completed = !t.completed;
+      render();
+      announce(t.completed ? `Marked complete: ${t.text}` : `Marked active: ${t.text}`);
+    }
+
+    function deleteTodo(todoId) {
+      const itemEl = document.querySelector(`.todo-item[data-id="${todoId}"]`);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!itemEl || reduced) {
+        finalizeDelete(todoId);
+        return;
+      }
+      pendingExitIds.add(todoId);
+      itemEl.classList.remove("entering");
+      itemEl.classList.add("exiting");
+      const onEnd = () => {
+        itemEl.removeEventListener("animationend", onEnd);
+        finalizeDelete(todoId);
+      };
+      itemEl.addEventListener("animationend", onEnd);
+    }
+
+    function finalizeDelete(todoId) {
+      const t = state.todos.find(x => x.id === todoId);
+      const text = t ? t.text : "task";
+      state.todos = state.todos.filter(x => x.id !== todoId);
+      pendingExitIds.delete(todoId);
+      render();
+      announce(`Deleted: ${text}`);
+    }
+
+    function retry() {
+      state.error = null;
+      if (state.todos.length === 0) {
+        initialLoad();
+        return;
+      }
+      state.loading = true;
+      render();
+      setTimeout(() => {
+        state.loading = false;
+        render();
+      }, 500);
+    }
+
+    // ==========================================================
+    // Helpers
+    // ==========================================================
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[c]));
+    }
+
+    function relativeTime(ts) {
+      const diff = Date.now() - ts;
+      const s = Math.floor(diff / 1000);
+      if (s < 60) return "just now";
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m} min${m === 1 ? "" : "s"} ago`;
+      const h = Math.floor(m / 60);
+      if (h < 24) return `${h} hour${h === 1 ? "" : "s"} ago`;
+      const d = Math.floor(h / 24);
+      if (d < 7)  return `${d} day${d === 1 ? "" : "s"} ago`;
+      return new Date(ts).toLocaleDateString();
+    }
+
+    function counterText() {
+      if (state.loading) return "Loading your tasks…";
+      if (state.error)   return "Something went wrong";
+      if (state.view === "calendar") {
+        const visible = getVisibleTodos();
+        const total = visible.length;
+        if (total === 0) return "No tasks on this day";
+        const active = visible.filter(t => !t.completed).length;
+        if (active === 0) return total === 1 ? "1 task, all done" : `${total} tasks, all done`;
+        return active === 1 ? "1 task on this day" : `${active} of ${total} on this day`;
+      }
+      const total = state.todos.length;
+      if (total === 0) return "Nothing on your plate";
+      const active = state.todos.filter(t => !t.completed).length;
+      if (active === 0) return "All done — nice work";
+      if (active === 1) return "1 task to do";
+      return `${active} tasks to do`;
+    }
+
+    function todoMetaText(t) {
+      if (state.view === "calendar") {
+        const d = new Date(t.createdAt);
+        return `Created at ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+      }
+      return `Created ${relativeTime(t.createdAt)}`;
+    }
+
+    const announcer = document.getElementById("announcer");
+    function announce(msg) {
+      announcer.textContent = "";
+      setTimeout(() => { announcer.textContent = msg; }, 30);
+    }
+
+    // ==========================================================
+    // Rendering
+    // ==========================================================
+    const listEl = document.getElementById("list-section");
+    const counterEl = document.getElementById("counter");
+    const inputEl = document.getElementById("todo-input");
+    const addBtn = document.getElementById("add-btn");
+    const scrubberSection = document.getElementById("scrubber-section");
+    const scrubberDaysEl = document.getElementById("scrubber-days");
+    const scrubberDateEl = document.getElementById("scrubber-date");
+    const scrubberSubEl = document.getElementById("scrubber-sub");
+    const viewListBtn = document.getElementById("view-list-btn");
+    const viewCalBtn = document.getElementById("view-cal-btn");
+
+    let lastRenderMode = null;
+    let lastRenderView = null;
+
+    function render() {
+      counterEl.textContent = counterText();
+      listEl.setAttribute("aria-busy", state.loading ? "true" : "false");
+
+      const interactive = !state.loading && !state.error;
+      inputEl.disabled = !interactive;
+      addBtn.disabled = !interactive || inputEl.value.trim().length === 0;
+
+      // View toggle visuals
+      viewListBtn.setAttribute("aria-pressed", state.view === "list" ? "true" : "false");
+      viewCalBtn.setAttribute("aria-pressed", state.view === "calendar" ? "true" : "false");
+
+      // Scrubber visibility + content
+      if (state.view === "calendar" && !state.loading && !state.error) {
+        scrubberSection.hidden = false;
+        renderScrubber();
+      } else {
+        scrubberSection.hidden = true;
+      }
+
+      const visible = getVisibleTodos();
+      const mode = state.loading
+        ? "loading"
+        : state.error
+        ? "error"
+        : visible.length === 0 && pendingExitIds.size === 0
+        ? "empty"
+        : "list";
+
+      if (mode === "loading") renderLoading();
+      else if (mode === "error") renderError();
+      else if (mode === "empty") renderEmpty();
+      else renderList(visible);
+
+      if (mode !== lastRenderMode || state.view !== lastRenderView) {
+        const child = listEl.firstElementChild;
+        if (child) {
+          child.classList.remove("view-mount");
+          void child.offsetWidth;
+          child.classList.add("view-mount");
+        }
+        lastRenderMode = mode;
+        lastRenderView = state.view;
+      }
+    }
+
+    function renderScrubber() {
+      const today = startOfDay(new Date());
+      const days = [];
+      for (let offset = -3; offset <= 3; offset++) {
+        days.push(addDays(state.selectedDate, offset));
+      }
+      scrubberDaysEl.innerHTML = days.map(d => {
+        const num = d.getDate().toString().padStart(2, "0");
+        const dow = d.toLocaleDateString(undefined, { weekday: "short" });
+        const selected = isSameDay(d, state.selectedDate);
+        const isToday = isSameDay(d, today);
+        const cls = `day${selected ? " selected" : ""}${isToday ? " today" : ""}`;
+        return `
+          <button class="${cls}" type="button"
+                  data-date="${d.toISOString()}"
+                  aria-pressed="${selected}"
+                  aria-label="${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}">
+            <span class="day-num">${num}</span>
+            <span class="day-dow">${dow}</span>
+          </button>
+        `;
+      }).join("");
+
+      const dateLabel = isSameDay(state.selectedDate, today)
+        ? "Today"
+        : state.selectedDate.toLocaleDateString(undefined, {
+            month: "long", day: "numeric"
+          });
+      scrubberDateEl.textContent = dateLabel;
+
+      const filtered = getVisibleTodos();
+      scrubberSubEl.textContent = filtered.length === 0
+        ? "No tasks"
+        : filtered.length === 1
+        ? "1 task"
+        : `${filtered.length} tasks`;
+    }
+
+    function renderLoading() {
+      listEl.innerHTML = `
+        <div class="skeleton-stack">
+          <div class="skeleton-item">
+            <div class="skeleton-box skeleton-checkbox"></div>
+            <div class="skeleton-box skeleton-line"></div>
+          </div>
+          <div class="skeleton-item">
+            <div class="skeleton-box skeleton-checkbox"></div>
+            <div class="skeleton-box skeleton-line short"></div>
+          </div>
+          <div class="skeleton-item">
+            <div class="skeleton-box skeleton-checkbox"></div>
+            <div class="skeleton-box skeleton-line"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderError() {
+      listEl.innerHTML = `
+        <div class="state error" role="alert">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8"  x2="12" y2="13"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <p class="state-title">Couldn’t load your tasks</p>
+          <p class="state-sub">${escapeHtml(state.error)}</p>
+          <div class="state-actions">
+            <button class="btn btn-primary" id="retry-btn" type="button">Try again</button>
+          </div>
+        </div>
+      `;
+      document.getElementById("retry-btn").addEventListener("click", retry);
+    }
+
+    function renderEmpty() {
+      const onCalendar = state.view === "calendar";
+      const title = onCalendar ? "No tasks on this day" : "Nothing to do";
+      const sub = onCalendar
+        ? "Pick another day from the scrubber above, or switch back to list view."
+        : "Add your first task above to get started.";
+      listEl.innerHTML = `
+        <div class="state">
+          <div class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <p class="state-title">${title}</p>
+          <p class="state-sub">${sub}</p>
+        </div>
+      `;
+    }
+
+    function renderList(visible) {
+      const items = (visible || state.todos).map(t => {
+        const entering = t.id === lastAddedId ? " entering" : "";
+        return `
+          <li class="todo-item${t.completed ? " completed" : ""}${entering}" data-id="${t.id}">
+            <button class="checkbox${t.completed ? " checked" : ""}"
+                    type="button"
+                    role="checkbox"
+                    aria-checked="${t.completed}"
+                    aria-label="${t.completed ? "Mark as not done" : "Mark as done"}"
+                    data-action="toggle">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="5 12 10 17 19 8"></polyline>
+              </svg>
+            </button>
+            <div class="todo-body">
+              <div class="todo-text">${escapeHtml(t.text)}</div>
+              <div class="todo-meta">${escapeHtml(todoMetaText(t))}</div>
+            </div>
+            <button class="delete-btn"
+                    type="button"
+                    aria-label="Delete task: ${escapeHtml(t.text)}"
+                    title="Delete"
+                    data-action="delete">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+              </svg>
+            </button>
+          </li>
+        `;
+      }).join("");
+
+      listEl.innerHTML = `<ul class="todo-list">${items}</ul>`;
+      lastAddedId = null;
+
+      pendingExitIds.forEach(exitId => {
+        const el = listEl.querySelector(`.todo-item[data-id="${exitId}"]`);
+        if (!el) return;
+        el.classList.add("exiting");
+        const onEnd = () => {
+          el.removeEventListener("animationend", onEnd);
+          finalizeDelete(exitId);
+        };
+        el.addEventListener("animationend", onEnd);
+      });
+    }
+
+    // ==========================================================
+    // Event wiring
+    // ==========================================================
+    document.getElementById("todo-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.loading || state.error) return;
+      addTodo(inputEl.value);
+      inputEl.value = "";
+      addBtn.disabled = true;
+      inputEl.focus();
+    });
+
+    inputEl.addEventListener("input", () => {
+      const hasText = inputEl.value.trim().length > 0;
+      addBtn.disabled = !hasText || state.loading || !!state.error;
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && inputEl.value !== "") {
+        inputEl.value = "";
+        addBtn.disabled = true;
+      }
+    });
+
+    listEl.addEventListener("click", (e) => {
+      const actionEl = e.target.closest("[data-action]");
+      if (!actionEl) return;
+      const itemEl = actionEl.closest(".todo-item");
+      if (!itemEl) return;
+      const todoId = itemEl.dataset.id;
+      if (pendingExitIds.has(todoId)) return;
+      if (actionEl.dataset.action === "toggle") toggleTodo(todoId);
+      if (actionEl.dataset.action === "delete") deleteTodo(todoId);
+    });
+
+    listEl.addEventListener("keydown", (e) => {
+      if (e.key !== " " && e.key !== "Enter") return;
+      const cb = e.target.closest(".checkbox");
+      if (!cb) return;
+      e.preventDefault();
+      const itemEl = cb.closest(".todo-item");
+      if (itemEl) toggleTodo(itemEl.dataset.id);
+    });
+
+    // View toggle
+    function setView(view) {
+      if (view !== "list" && view !== "calendar") return;
+      if (state.view === view) return;
+      // Finalize any in-flight delete animations so we don't lose state
+      // when their DOM element disappears from the new view.
+      if (pendingExitIds.size > 0) {
+        pendingExitIds.forEach(exitId => {
+          state.todos = state.todos.filter(x => x.id !== exitId);
+        });
+        pendingExitIds.clear();
+      }
+      state.view = view;
+      localStorage.setItem("todo:view", view);
+      // Reset selectedDate to today whenever entering calendar view
+      if (view === "calendar") {
+        state.selectedDate = startOfDay(new Date());
+      }
+      render();
+    }
+    viewListBtn.addEventListener("click", () => setView("list"));
+    viewCalBtn.addEventListener("click", () => setView("calendar"));
+
+    // Scrubber day selection
+    scrubberDaysEl.addEventListener("click", (e) => {
+      const dayBtn = e.target.closest(".day");
+      if (!dayBtn) return;
+      const iso = dayBtn.dataset.date;
+      if (!iso) return;
+      state.selectedDate = startOfDay(new Date(iso));
+      render();
+    });
+
+    // Scrubber prev/next
+    document.getElementById("scrub-prev").addEventListener("click", () => {
+      state.selectedDate = addDays(state.selectedDate, -1);
+      render();
+    });
+    document.getElementById("scrub-next").addEventListener("click", () => {
+      state.selectedDate = addDays(state.selectedDate, 1);
+      render();
+    });
+
+    document.getElementById("sim-loading").addEventListener("click", () => {
+      state.loading = true;
+      state.error = null;
+      render();
+      setTimeout(() => {
+        state.loading = false;
+        render();
+      }, 1200);
+    });
+
+    document.getElementById("sim-error").addEventListener("click", () => {
+      state.loading = false;
+      state.error = "Network request failed. Check your connection and try again.";
+      render();
+    });
+
+    // ==========================================================
+    // Boot
+    // ==========================================================
+    initialLoad();
+  </script>
+</body>
+</html>
